@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arkanoid Game - Scoreboard</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    
+    <script src="js/constants.js"></script>
+    <script src="js/imageLoader.js"></script>
+    
+    <script src="js/Paddle.js"></script>
+    <script src="js/Ball.js"></script>
+    <script src="js/BrickPool.js"></script>
+    <script src="js/Brick.js"></script>
+    <script src="js/Boss.js"></script>
+    
+    <script src="js/GameState.js"></script>
+    <script src="js/Menu.js"></script>
+    <script src="js/GameScreen.js"></script>
+    <script src="js/Game.js"></script>
+    
+    <script src="js/InputHandler.js"></script>
+    <script src="js/LevelManager.js"></script>
+    <script src="js/StoryManager.js"></script>
+    <script src="js/ScoreManager.js"></script>
+    <script src="js/APIService.js"></script> 
+    <script src="js/ScoreboardUI.js"></script>
+    <script src="js/UIInitializer.js"></script>
+    
+    <script src="js/main.js"></script>
+  </head>
+  <body>
+    <div id="appContainer">
+        
+        <div id="homepage" class="screen active">
+            <div class="screen-content">
+                <h1>ARKANOID</h1>
+                <p class="subtitle">A classic arcade experience</p>
+                <div class="button-container">
+                    <button id="playBtn" class="primary-btn">START GAME</button>
+                    <button id="instructionsBtn" class="secondary-btn">INSTRUCTIONS</button>
+                </div>
+            </div>
+        </div> 
+
+        <div id="gameScreen" class="screen">
+            <div id="gameBackground" class="game-background"></div>
+        </div>
+
+        <div id="levelComplete" class="screen">
+            <div class="level-complete-content">
+                <h2>Level <span id="levelNumber">1</span> Complete! 🎉</h2>
+                <div class="stats">
+                    <p>Time Spent: <span id="levelTime">0</span></p> 
+                    <p>Level Score: <span id="levelScore">0</span></p>
+                    <p>Time Bonus: <span id="timeBonus">0</span></p>
+                    <p>Total Score: <span id="totalScore">0</span></p>
+                </div>
+                <div class="button-container" style="gap: 10px; margin-top: 20px;">
+                    <button id="nextLevelBtn" class="primary-btn">
+                        Continue to Level <span id="nextLevelNumber">2</span>
+                    </button>
+                    
+                    <button onclick="viewScoreboard()" class="secondary-btn">View Scoreboard</button>
+                    
+                    <button onclick="returnToHome()" class="secondary-btn">Return to Home</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="scoreboardScreen" class="screen">
+            <div class="screen-content">
+                <h2>Global Scoreboard 🏆</h2>
+                
+                <p id="scoreboardMessage">Loading score data...</p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Score</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scoreboardTableBody">
+                            <tr><td colspan="4">No scores submitted yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="scoreboardPagination" class="pagination-controls">
+                </div>
+                <div class="button-container" style="margin-top: 20px;">
+                    <button onclick="window.showScreen('levelComplete')" class="primary-btn">Return to Level Summary</button>
+                    <button onclick="returnToHome()" class="secondary-btn">Return to Home</button>
+                </div>
+            </div> 
+        </div>
+
+    </div> <div id="instructionsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>How to Play 🕹️</h2>
+            <p><strong>Movement:</strong> Use the **Left** and **Right** arrow keys or **A** and **D** keys to move the paddle.</p>
+            <p><strong>Goal:</strong> Destroy all bricks to clear the level.</p>
+            <p><strong>Loss Condition:</strong> Don't let the ball fall below the paddle or you lose a life.</p>
+            <p><strong>Pause:</strong> Press the **ESC** key to pause the game.</p>
+            <button onclick="hideInstructions()" class="secondary-btn">Got It!</button>
+        </div>
+    </div>
+    <div id="nameEntryModal" class="modal">
+    <div class="modal-content">
+        <span id="closeNameModal" class="close">&times;</span>
+        <h2>Game Over! 🕹️</h2>
+        <p id="nameEntryMessage">Enter your name for the Global Scoreboard:</p>
+        
+        <input type="text" id="playerNameInput" placeholder="Your Name (up to 15 chars)" maxlength="15">
+        
+        <div class="button-container" style="margin-top: 15px;">
+            <button id="submitScoreBtn" class="primary-btn">Submit Score</button>
+            <button id="cancelScoreBtn" class="secondary-btn">Play as Anonymous</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

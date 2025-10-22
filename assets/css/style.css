@@ -1,0 +1,420 @@
+/* Global Reset and Game Font */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    height: 100vh;
+    /* Dark, energetic background gradient */
+    background: linear-gradient(to bottom right, #13131e, #2a2a44);
+    font-family: 'Consolas', 'Arial', sans-serif;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* ---------------------------------------------------- */
+/* 1. APP CONTAINER & CORE SCREEN LOGIC (FIXED)         */
+/* ---------------------------------------------------- */
+
+/* This container holds and centers the main game area */
+#appContainer {
+    position: relative;
+    width: 100%;
+    max-width: 804px; 
+    max-height: 604px;
+    height: 100vh;
+    border: 5px solid #3c0080;
+    box-shadow: 0 0 40px rgba(60, 0, 128, 0.7);
+    overflow: hidden;
+
+    /* CRITICAL FIX FOR CENTERING SCREENS */
+    display: flex;             /* Enable flex context */
+    justify-content: center;   /* Center horizontally */
+    align-items: center;       /* Center vertically */
+}
+
+.screen {
+    position: absolute;
+    /* CRITICAL FIX: Ensure screens start at the top-left corner of the parent */
+    top: 0;
+    left: 0;
+    
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    /* CRITICAL FIX: Hide by default using opacity AND visibility */
+    opacity: 0;
+    visibility: hidden;
+    /* CORRECTED: Hiding Transition (visibility delays 0.4s) */
+    transition: opacity 0.4s ease-in-out, visibility 0s 0.4s;
+    z-index: 100;
+    background-color: rgba(19, 19, 30, 0.95);
+}
+
+/* Override the default dark background for the home screen */
+#homepage {
+    background-color: transparent; 
+}
+/* Override the default dark background for the game screen */
+#gameScreen {
+    /* Simplified overrides - !important usually isn't needed here */
+    display: block; 
+    background-color: #000000;
+}
+
+
+.screen.active {
+    opacity: 1;
+    visibility: visible;
+    /* CORRECTED: Showing Transition (visibility is immediate) */
+    transition: opacity 0.4s ease-in-out, visibility 0s 0s;
+    z-index: 200;
+}
+
+.screen-content {
+    text-align: center;
+    max-width: 90%;
+}
+
+/* ---------------------------------------------------- */
+/* 2. HOMEPAGE & TYPOGRAPHY                             */
+/* ---------------------------------------------------- */
+
+#homepage h1 {
+    font-size: 4.5em;
+    color: #ffcc00; 
+    text-shadow: 0 0 20px rgba(255, 204, 0, 0.9);
+    margin-bottom: 20px;
+    letter-spacing: 5px;
+}
+.screen-content .subtitle {
+    font-size: 1.2em;
+    margin-bottom: 40px;
+    color: #b0b0d0;
+}
+
+/* ---------------------------------------------------- */
+/* 3. BUTTONS                                           */
+/* ---------------------------------------------------- */
+
+.button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 40px;
+}
+.button-container button {
+    min-width: 300px; /* Make buttons substantial */
+}
+
+/* General button styles for .primary-btn and .menu-button */
+button, .menu-button, #nextLevelBtn {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: #ff6b6b; /* Red/Pink Accent */
+    color: white;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+    min-width: 150px;
+}
+
+button:hover, .menu-button:hover, #nextLevelBtn:hover {
+    transform: translateY(-2px) scale(1.02);
+    background-color: #ff8c8c;
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.7);
+}
+
+.secondary-btn {
+    background-color: transparent !important;
+    border: 2px solid #555588;
+    color: #b0b0d0;
+    box-shadow: none;
+}
+
+.secondary-btn:hover {
+    border-color: #ffcc00;
+    color: #ffcc00;
+    background-color: rgba(255, 204, 0, 0.1) !important;
+    transform: scale(1.02);
+}
+
+
+/* ---------------------------------------------------- */
+/* 4. LEVEL COMPLETE SCREEN                             */
+/* ---------------------------------------------------- */
+
+#levelComplete.screen {
+    /* Full overlay styling is here, no need for redundant absolute positioning */
+    background-color: rgba(19, 19, 30, 0.95); 
+    z-index: 250;
+}
+
+.level-complete-content {
+    background-color: #1a1a2e;
+    border: 2px solid #3c0080;
+    box-shadow: 0 0 30px rgba(60, 0, 128, 0.7);
+    padding: 30px 40px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+}
+
+.level-complete-content h2 {
+    color: #ffcc00;
+    margin-bottom: 1.5rem;
+    font-size: 2em;
+    border-bottom: 2px dashed #3c0080;
+    padding-bottom: 10px;
+}
+
+.stats {
+    margin: 20px 0;
+    font-size: 1.1rem;
+    padding: 10px;
+    background-color: #0f0f18;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats p {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stats p span {
+    font-weight: bold;
+    color: #ff6b6b;
+}
+
+.stats p:last-child {
+    font-size: 1.3em;
+    margin-top: 15px;
+    border-top: 1px solid #3c0080;
+    padding-top: 10px;
+}
+
+/* Ensure next level button uses a distinctive primary style */
+#nextLevelBtn {
+    background-color: #ffcc00;
+    color: #1a1a2e; 
+    box-shadow: 0 4px 15px rgba(255, 204, 0, 0.5);
+    margin-top: 20px;
+}
+
+/* ---------------------------------------------------- */
+/* 5. SCOREBOARD SCREEN                                 */
+/* ---------------------------------------------------- */
+
+#scoreboardScreen .screen-content {
+    padding: 30px;
+    background-color: #1a1a2e;
+    border-radius: 12px;
+    border: 2px solid #555588;
+    max-width: 600px;
+}
+
+#scoreboardScreen h2 {
+    color: #ffcc00;
+    border-bottom: 2px solid #3c0080;
+    padding-bottom: 10px;
+    font-size: 2em;
+}
+
+#scoreboardMessage {
+    color: #ff6b6b;
+    margin-bottom: 15px;
+}
+
+/* Table container for overflow scroll */
+.table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    border: 1px solid #3c0080;
+    border-radius: 8px;
+}
+#scoreboardScreen table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#scoreboardScreen th, #scoreboardScreen td {
+    padding: 12px;
+    border-bottom: 1px solid #333355;
+    text-align: left;
+}
+
+#scoreboardScreen th {
+    background-color: #3c0080;
+    color: white;
+    position: sticky;
+    top: 0;
+}
+
+
+/* ---------------------------------------------------- */
+/* 6. MODAL / INSTRUCTIONS                              */
+/* ---------------------------------------------------- */
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 9999; /* ✅ critical: on top of all game elements */
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease, visibility 0s 0.3s;
+}
+
+.modal-content {
+    background-color: #1a1a2e;
+    border: 2px solid #ffcc00;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 550px;
+    box-shadow: 0 0 25px rgba(255, 204, 0, 0.5);
+    position: relative; /* For closing button position */
+}
+
+.modal-content h2 {
+    color: #ffcc00;
+    font-size: 2em;
+    margin-bottom: 20px;
+    border: none;
+}
+.modal-content p {
+    text-align: left;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+#nameEntryModal.visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+.modal.visible {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s ease, visibility 0s 0s;
+}
+
+.close {
+    color: #ffcc00;
+    font-size: 36px;
+    position: absolute;
+    top: 5px;
+    right: 15px;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #ff6b6b;
+}
+
+/* ---------------------------------------------------- */
+/* 7. GAME MENU (PAUSE/GAMEOVER OVERLAY)                */
+/* ---------------------------------------------------- */
+
+#gameMenu {
+    /* Menu must cover the entire game screen */
+     position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    z-index: 1000;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    
+    /* CRITICAL PERFORMANCE FIX: Hide using opacity and visibility (fast) */
+    opacity: 0;
+    visibility: hidden;
+    
+    /* CORRECTION: Transition opacity out over 0.3s, then hide visibility */
+    transition: opacity 0.3s ease, visibility 0s 0.3s; 
+}
+
+/* State for when the menu is active */
+#gameMenu.visible {
+    opacity: 1;
+    
+    /* CORRECTION: Show visibility immediately (0s duration, 0s delay) */
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s 0s; 
+}
+
+/* Styling for the text/buttons inside the menu */
+#gameMenu h2 {
+    color: #ffcc00;
+    font-size: 3em;
+    text-shadow: 0 0 15px rgba(255, 204, 0, 0.5);
+    margin-bottom: 40px;
+}
+
+#gameMenu button {
+    /* Use existing button styles */
+    min-width: 200px;
+    margin: 10px;
+}
+
+/* ---------------------------------------------------- */
+/* 9. SCOREBOARD NAME INPUT MODAL STYLES (NEW)          */
+/* ---------------------------------------------------- */
+
+#playerNameInput {
+    width: 80%;
+    padding: 10px 15px;
+    margin: 15px 0 10px 0;
+    border: 2px solid #3c0080; /* Match game border color */
+    border-radius: 5px;
+    background-color: #1a1a2e; /* Dark background */
+    color: #ffcc00; /* Yellow text for contrast */
+    font-size: 1.1em;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+#playerNameInput::placeholder {
+    color: #6a6a80;
+}
+
+#playerNameInput:focus {
+    outline: none;
+    border-color: #ffcc00; /* Highlight focus with game accent color */
+    box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+}
+
+#nameEntryMessage {
+    color: #e0e0e0;
+    font-size: 1.1em;
+    margin-bottom: 5px;
+}
