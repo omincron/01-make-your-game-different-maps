@@ -16,6 +16,13 @@ let scoreboardScreen;
 // NEW: Use BrickPool and store the list of actively visible bricks
 let brickPool;
 
+// NEW: Story Manager and Image Loader
+let storyManager;
+let imageLoader;
+
+// GOD MODE for testing
+let godMode = false;
+
 // Game Loop and Performance Variables
 let lastTime = 0;
 let frameCount = 0;
@@ -46,6 +53,7 @@ function gameLoop(currentTime) {
             resumeGame();
         }
     }
+    
     let interpolationFactor = 0;
     // 4. Fixed Time Step Logic (Only runs if playing)
     if (gameState.isPlaying()) {
@@ -127,8 +135,17 @@ function renderVisuals(interpolationFactor) { // NEW parameter
 function updateGame(deltaTime) {
     // deltaTime is the fixed step (e.g., 16.67ms)
     
+    // --- Use the authoritative O(1) list from the pool ---
+    const activeBricksList = brickPool.getActiveBricks();
+    
     // 1. Update the paddle
     paddle.update(deltaTime, inputHandler);
+    
+    // GOD MODE: Toggle with 'G' key
+    if (inputHandler.wasKeyJustPressed('g')) {
+        godMode = !godMode;
+        console.log(`⚡ GOD MODE: ${godMode ? 'ON' : 'OFF'}`);
+    }
     
     // 2. Handle Ball State
     if (ball.getIsAttached()) {
@@ -141,13 +158,24 @@ function updateGame(deltaTime) {
         ball.checkPaddleCollision(paddle);
     }
     
+    // GOD MODE: Auto-destroy bricks instantly when active
+    if (godMode && activeBricksList.length > 0) {
+        // Destroy bricks constantly while god mode is on
+        for (let i = activeBricksList.length - 1; i >= 0; i--) {
+            const brick = activeBricksList[i];
+            brick.hit();
+            brickPool.returnBrick(brick);
+        }
+        // Check for level completion after GOD MODE destroys all bricks
+        if (activeBricksList.length === 0) {
+            levelComplete();
+        }
+    }
+    
     // Check brick collisions
     // CRITICAL FIX: These are correctly initialized to null/false
     let hitBrick = null;
     let brickDestroyed = false; 
-
-    // --- Use the authoritative O(1) list from the pool ---
-    const activeBricksList = brickPool.getActiveBricks(); 
 
     // Iterate through activeBricks for collision checks
     for (let i = 0; i < activeBricksList.length; i++) {
@@ -207,52 +235,85 @@ function resumeGame() {
  * Handles the logic for losing a single life.
  * @returns {void}
  */
-function loseLife() {
+async function loseLife() {
     // 1. Ask ScoreManager to decrement life and check if game is over
     const isGameOver = scoreManager.loseLife(); // This calls scoreManager.lives--
     
     if (isGameOver) {
-        // 2. If game is over, INITIATE GAME OVER STATE AND SCORE SUBMISSION
-        // Call gameOver() to immediately show the menu and stop the game loop from acting.
-        gameOver(); 
-        // 3. Then, initiate the score submission process
-        endGame(false); // Calls ScoreboardUI.endGameLogic
+        // 2. If game is over, show ending scene and then initiate score submission
+        await gameOver(); 
     } else {
-        // 4. If lives remain, reset the ball for the next launch
+        // 3. If lives remain, reset the ball for the next launch
         ball.reset(paddle);
         gameState.setState('playing'); // Ensure the game state is 'playing'
     }
 }
 
-function gameOver() {
+async function gameOver() {
     gameState.setState("gameOver");
-    menu.show("gameOver");
-    //console.log("Game over - ball out of bounds");
+    
+    // Show ending lose scene before ending game
+    if (storyManager) {
+        storyManager.onSceneComplete(() => {
+            menu.show("gameOver");
+            endGame(false);
+        });
+        await storyManager.playScene("ending_lose", { skipAvailable: true });
+    } else {
+        menu.show("gameOver");
+        endGame(false);
+    }
 }
 
-function levelComplete() {
+async function levelComplete() {
     if (levelManager.isLastLevel()) {
-        endGame(true);
+        // Show ending win scene before ending game
+        if (storyManager) {
+            gameState.setState("levelComplete");
+            storyManager.onSceneComplete(() => {
+                endGame(true);
+            });
+            await storyManager.playScene("ending_win", { skipAvailable: true });
+        } else {
+            endGame(true);
+        }
     } else {
         gameState.setState("levelComplete");
 
         const completionData = levelManager.getLevelCompletionData(scoreManager); 
         scoreManager.stopTimeUpdate();
 
-        // 🧠 NEW: Ask for name and submit to scoreboard after each level
-       ScoreboardUI.requestPlayerName("Level Completed! 🎉").then(name => {
+        // 🧠 NEW: Ask for name only on first level (level 1), then reuse it
+        const completedLevel = levelManager.getCurrentLevel();
+        if (completedLevel === 1 && !window.playerName) {
+            // Only ask for name on level 1 completion if we don't have one yet
+            const name = await ScoreboardUI.requestPlayerName("Level Completed! 🎉");
             window.playerName = name;
+        }
+        
+        // Submit score in background (non-blocking) if we have a name
+        if (window.playerName) {
             const totalGameTimeMs = scoreManager.getTimeForSubmission();
             const formattedTime = ScoreboardUI.formatTimeForSubmission(totalGameTimeMs);
-
-            apiService.submitScore(name, scoreManager.getFinalScore(), formattedTime)
-                .then(() => console.log(`✅ Level score saved for ${name}`))
+            
+            // Submit in background without blocking the flow
+            apiService.submitScore(window.playerName, scoreManager.getFinalScore(), formattedTime)
+                .then(() => console.log(`✅ Level score saved for ${window.playerName}`))
                 .catch(err => console.error("❌ Failed to save level score:", err));
-        });
+        }
 
-
-        // Continue showing the level complete summary
-        UIManager.updateLevelComplete(completionData, nextLevelClicked);
+        // NEW: Show after_level_X scene before showing level complete screen
+        const afterSceneKey = `after_level_${completedLevel}`;
+        
+        if (storyManager && storyManager.getScene(afterSceneKey)) {
+            storyManager.onSceneComplete(() => {
+                UIManager.updateLevelComplete(completionData, nextLevelClicked);
+            });
+            await storyManager.playScene(afterSceneKey);
+        } else {
+            // Continue showing the level complete summary
+            UIManager.updateLevelComplete(completionData, nextLevelClicked);
+        }
     }
 }
 
@@ -260,7 +321,7 @@ function levelComplete() {
 /**
  * Handles the logic when the 'Next Level' button is clicked.
  */
-function nextLevelClicked() {
+async function nextLevelClicked() {
     // 1. Advance Level and Update Speed
     levelManager.nextLevel();
     levelManager.updateGameSpeed(ball, paddle);
@@ -274,18 +335,34 @@ function nextLevelClicked() {
     // 4. Update Background
     UIManager.updateGameBackground(levelManager.getBackgroundPath(levelManager.getCurrentLevel()));
     
-    // 🚨 CRITICAL FIX: START THE TIMER FOR THE NEW LEVEL
-    scoreManager.startLevel(); // <--- THIS WAS PREVIOUSLY IN THE WRONG ORDER
-
-    // 5. Start Playing
-    gameState.setState("playing");
-    UIManager.showScreen('gameScreen');
+    // NEW: Play intro scene for next level
+    const currentLevel = levelManager.getCurrentLevel();
+    const introSceneKey = `intro_level_${currentLevel}`;
+    
+    if (storyManager) {
+        storyManager.onSceneComplete(() => {
+            // After intro, start the level
+            scoreManager.startLevel();
+            gameState.setState("playing");
+            UIManager.showScreen('gameScreen');
+        });
+        
+        await storyManager.playScene(introSceneKey, { skipAvailable: true });
+    } else {
+        // Start immediately if no story manager
+        scoreManager.startLevel();
+        gameState.setState("playing");
+        UIManager.showScreen('gameScreen');
+    }
 }
 
 
 function restartGame() {
     // Reset all game objects
     ball.reset(paddle);
+    
+    // Reset player name for new game session
+    window.playerName = null;
     
     // Reset level manager to level 1 and get speed config
     levelManager.reset();
@@ -301,8 +378,28 @@ function restartGame() {
     //console.log("Game restarted from level 1");
 }
 
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
     try {
+        // --- 0. Initialize Asset Loading ---
+        const loaderElement = document.getElementById('assetLoader');
+        if (loaderElement) loaderElement.classList.add('active');
+
+        imageLoader = new ImageLoader();
+        await imageLoader.loadManifest('assets/images/manifest.json');
+        await imageLoader.loadImage(GAME_CONSTANTS.ASSETS.SPRITE_SHEET);
+
+        storyManager = new StoryManager();
+        await storyManager.loadStory('assets/story/cutscenes.json');
+        await storyManager.loadAssetManifest('assets/images/manifest.json');
+        
+        const storyContainer = document.getElementById('storyScene');
+        if (storyContainer) {
+            storyManager.initSceneElements(storyContainer);
+        }
+
+        if (loaderElement) loaderElement.classList.remove('active');
+        console.log("✅ Assets and story loaded");
+
         // --- 1. Initialize API Service ---
         apiService = new APIService('http://localhost:8080');
 
@@ -347,8 +444,11 @@ function showScreen(screenId) {
 
 // js/main.js (Corrected startGame function)
 
-function startGame() {
+async function startGame() {
     UIManager.showScreen('gameScreen');
+    
+    // Reset player name for new game session
+    window.playerName = null;
     
     try {
         // Initialize game objects
@@ -373,7 +473,7 @@ function startGame() {
 
         // Add objects to game screen
         gameScreen.addGameObject(paddle); 
-        gameScreen.addGameObject(ball);   
+        gameScreen.addGameObject(ball);   
 
         // Initialize score manager
         scoreManager = new ScoreManager();
@@ -391,10 +491,25 @@ function startGame() {
         // Generate bricks
         levelManager.generateLevel(levelManager.getCurrentLevel()); 
 
-        // Start game after bricks are set up
-        scoreManager.startLevel();
-        gameState.setState("playing");
-        requestAnimationFrame(gameLoop);
+        // NEW: Play intro scene for level 1
+        const currentLevel = levelManager.getCurrentLevel();
+        const introSceneKey = `intro_level_${currentLevel}`;
+        
+        if (storyManager) {
+            storyManager.onSceneComplete((nextKey) => {
+                // After intro, start the level
+                scoreManager.startLevel();
+                gameState.setState("playing");
+                requestAnimationFrame(gameLoop);
+            });
+            
+            await storyManager.playScene(introSceneKey, { skipAvailable: true });
+        } else {
+            // No story manager, start immediately
+            scoreManager.startLevel();
+            gameState.setState("playing");
+            requestAnimationFrame(gameLoop);
+        }
 
     } catch (error) {
         console.error("Failed to initialize game:", error);
@@ -405,6 +520,9 @@ function startGame() {
 
 function returnToHome() {
     scoreManager.stopTimeUpdate();
+
+    // Reset player name when returning to home
+    window.playerName = null;
 
     gameState.setState("menu");
     

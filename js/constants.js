@@ -4,9 +4,9 @@ const GAME_CONSTANTS = {
    BACKGROUNDS: {
         1: 'assets/images/background_level1.jpg',
         2: 'assets/images/background_level2.jpg',
-        3: 'assets/images/background_level3.png',
-        4: 'assets/images/background_level4.png',
-        5: 'assets/images/background_level5.png',
+        3: 'assets/images/background_level2.jpg', // Fallback to level 2 background
+        4: 'assets/images/background_level1.jpg', // Fallback to level 1 background
+        5: 'assets/images/background_level2.jpg', // Fallback to level 2 background
     },
   // Game Screen
   SCREEN_WIDTH: 800,

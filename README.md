@@ -10,16 +10,20 @@ This project is a modern, web-based implementation of the classic arcade game Ar
 
 -   **Optimized Performance (Object Pooling):** Uses a `BrickPool` manager to reuse brick DOM elements, minimizing garbage collection and DOM manipulation overhead for a smoother experience.
 
--   **Modular & Maintainable Code:** The frontend is organized into dedicated ES Modules (`Paddle.js`, `ScoreManager.js`, `APIService.js`, etc.) for a clean **separation of concerns**.
+-   **Story & Asset Pipeline:** Complete manifest-driven story system with cutscenes, asset organization, lazy loading, and optimization tools. Easily add new story scenes through JSON configuration without code changes.
+
+-   **Modular & Maintainable Code:** The frontend is organized into dedicated ES Modules (`Paddle.js`, `ScoreManager.js`, `APIService.js`, `StoryManager.js`, etc.) for a clean **separation of concerns**.
 
 -   **Global Scoreboard:** Integrates with a local Go API server for submitting final scores and displaying a paginated global leaderboard.
 
--   **Clean Architecture:** The core game loop (`main.js`) is cleanly separated from UI initialization, state management, and API communication logic.
+-   **Clean Architecture:** The core game loop (`main.js`) is cleanly separated from UI initialization, state management, API communication, and story management logic.
 
 🛠️ Setup and Installation
 --------------------------
 
 This project uses **ES Modules** and a separate **Go API server**, so it **must be run from a local web server** (`http://`) and not by opening `index.html` directly (`file:///`).
+
+**⚡ Quick Start:** See [QUICK_START.md](QUICK_START.md) for the fastest way to get running!
 
 ### Prerequisites
 
@@ -28,6 +32,8 @@ This project uses **ES Modules** and a separate **Go API server**, so it **must 
 2.  **A Local Web Server:** You can use Python's built-in module or Node.js with the `serve` package.
 
 3.  **A Unix-like Shell:** (e.g., WSL, Git Bash, macOS Terminal, or any Linux shell).
+
+4.  **Optional - Node.js:** For image optimization and build tools (only if using `build-optimizer.js`).
 
 ### Running the Application
 
@@ -58,22 +64,44 @@ This project uses **ES Modules** and a separate **Go API server**, so it **must 
 
 3.  **Access the Game:** Open your browser and navigate to **`http://localhost:8000`**.
 
+### ⚠️ Important: Web Server Required
+
+**The game MUST be run from a web server** (`http://`) and NOT by double-clicking `index.html`.
+
+If you see CORS errors, you're using `file://` protocol. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for solutions.
+
+**Note:** The game now has graceful fallbacks if manifests fail to load - it will continue to work!
+
 📂 Project Structure
 --------------------
 
 ```
 .
 ├── assets/
-│   ├── css/          # Game styling (style.css)
-│   └── images/       # Level backgrounds and sprites
+│   ├── css/              # Game styling (style.css)
+│   ├── images/           # Level backgrounds, sprites, and story images
+│   │   └── manifest.json # Asset organization and paths
+│   └── story/            # Story configuration
+│       ├── cutscenes.json         # Story scenes manifest
+│       └── cutscenes.schema.json  # JSON Schema for validation
 ├── js/
 │   ├── APIService.js       # Handles all communication with the Go backend
 │   ├── ScoreManager.js     # Manages score, lives, and time
 │   ├── ScoreboardUI.js     # Controls the scoreboard display and interaction
+│   ├── StoryManager.js     # Manages story scenes and cutscenes
 │   ├── UIInitializer.js    # Initializes DOM elements and event listeners
+│   ├── imageLoader.js      # Enhanced image loading with manifest support
+│   ├── LevelManager.js     # Handles level configuration and progression
+│   ├── GameState.js        # Manages game state machine
 │   └── main.js             # Game entry point: manages the game loop and state
-├── main.go                 # Go backend API server logic
-├── index.html              # Game entry HTML
+├── scoreboardService/      # Go backend API server
+│   ├── main.go
+│   └── go.mod
+├── build-optimizer.js          # Image optimization and build tools
+├── QUICK_START.md              # Fast setup guide
+├── TROUBLESHOOTING.md          # Common issues and solutions
+├── IMPLEMENTATION_SUMMARY.md   # Complete implementation details
+├── index.html                  # Game entry HTML
 └── README.md
 
 ```
@@ -204,3 +232,71 @@ curl -X GET "http://localhost:8080/scores?page=1"
 curl -X GET "http://localhost:8080/scores?page=2"
 
 ```
+
+## Story & Asset Pipeline 🎬
+---------------------------------
+
+Το project περιλαμβάνει ένα πλήρες **Story System** με manifest-driven configuration, asset organization, και optimization tools.
+
+### Βασικές Λειτουργίες
+
+- **StoryManager:** Handles story scenes και cutscenes με manifest support
+- **ImageLoader:** Enhanced με batch loading, caching, και manifest resolution
+- **Manifest-based Configuration:** Προσθήκη νέων scenes χωρίς code changes
+- **Lazy Loading:** Intelligent preloading για καλύτερη performance
+- **Build Tools:** Image optimization και hash generation για cache busting
+
+### Προσθήκη Νέας Scene
+
+1. Προσθέστε την εικόνα στο `assets/images/` (π.χ. `intro_level_3.jpg`)
+2. Update το `assets/images/manifest.json`:
+```json
+{
+  "story": {
+    "intro_level_3": "intro_level_3.jpg"
+  }
+}
+```
+3. Προσθέστε τη scene στο `assets/story/cutscenes.json`:
+```json
+{
+  "scenes": {
+    "intro_level_3": {
+      "image": "intro_level_3.jpg",
+      "text": "Welcome to Level 3!",
+      "next": "level_3",
+      "timeout": 3000
+    }
+  }
+}
+```
+
+**Αυτό είναι!** Δεν χρειάζεται αλλαγή κώδικα.
+
+### Optimization & Build
+
+Για production builds με optimized images:
+
+```bash
+# Install dependencies
+npm install sharp
+
+# Run optimizer
+node build-optimizer.js --optimize --hash
+```
+
+### Documentation
+
+Το Story System documentation:
+- 📖 **This README** - Overview και quick start
+- 📝 **IMPLEMENTATION_SUMMARY.md** - Complete implementation details
+- 🔧 **QUICK_START.md** - Step-by-step setup guide
+- 🐛 **TROUBLESHOOTING.md** - Common issues και solutions
+- 🎨 **assets/story/README_PLACEHOLDER_IMAGES.md** - Image requirements
+
+Key Topics Covered:
+- 📖 Complete API reference
+- 🎨 Naming conventions
+- 🚀 Performance optimization tips
+- 🔧 Build tools και deployment
+- 🧪 Testing και troubleshooting
