@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Arkanoid Story Cutscenes Schema",
+  "description": "Schema for story/cutscene configuration",
+  "type": "object",
+  "properties": {
+    "scenes": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z_][a-zA-Z0-9_]*$": {
+          "$ref": "#/definitions/scene"
+        }
+      }
+    }
+  },
+  "required": ["scenes"],
+  "definitions": {
+    "scene": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": "string",
+          "description": "Path to scene image relative to assets/images/"
+        },
+        "text": {
+          "type": "string",
+          "description": "Scene text content (supports \\n for newlines)"
+        },
+        "audio": {
+          "type": ["string", "null"],
+          "description": "Optional audio file path"
+        },
+        "next": {
+          "type": "string",
+          "description": "Next scene key or 'level_N' to proceed to level"
+        },
+        "timeout": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Auto-advance timeout in milliseconds (0 = no auto-advance)"
+        },
+        "skipAvailable": {
+          "type": "boolean",
+          "description": "Whether skip button is available"
+        }
+      }
+    }
+  }
+}
+

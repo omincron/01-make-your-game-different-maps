@@ -1,0 +1,66 @@
+{
+  "$schema": "./cutscenes.schema.json",
+  "scenes": {
+    "intro_level_1": {
+      "image": "intro_level_1.jpeg",
+      "text": "Welcome to Arkanoid!\n\nYour mission: Destroy all bricks and save the galaxy.\nUse ARROW KEYS or A/D to move.\nPress SPACEBAR to launch the ball.",
+      "next": "level_1",
+      "timeout": 5000,
+      "skipAvailable": true
+    },
+    "after_level_1": {
+      "image": "after_level_1.png",
+      "text": "Well done, pilot!\nYou've cleared the first sector.\nPrepare for the next challenge...",
+      "next": "intro_level_2",
+      "timeout": 4000
+    },
+    "intro_level_2": {
+      "image": "intro_level_2.png",
+      "text": "Level 2: The walls are getting stronger.\nStay focused and maintain your speed!",
+      "next": "level_2"
+    },
+    "after_level_2": {
+      "image": "after_level_2.png",
+      "text": "Excellent work!\nYour skills are improving.\nThe galaxy thanks you.",
+      "next": "intro_level_3"
+    },
+    "intro_level_3": {
+      "image": "intro_level_3.png",
+      "text": "Level 3: Entering hostile territory.\nThe final boss awaits...\nGood luck, warrior.",
+      "next": "level_3"
+    },
+    "after_level_3": {
+      "image": "after_level_3.png",
+      "text": "Incredible!\nYou're a true Arkanoid champion.\nOne more challenge remains...",
+      "next": "intro_level_4"
+    },
+    "intro_level_4": {
+      "image": "intro_level_4.png",
+      "text": "Level 4: The strongest enemies yet.\nProve your mastery!",
+      "next": "level_4"
+    },
+    "after_level_4": {
+      "image": "after_level_4.png",
+      "text": "Almost there!\nThe galaxy's fate hangs in the balance.\nPrepare for the ultimate challenge.",
+      "next": "intro_level_5"
+    },
+    "intro_level_5": {
+      "image": "intro_level_5.jpeg",
+      "text": "FINAL LEVEL: The Last Stand\n\nDefeat the enemy forces and save us all!",
+      "next": "level_5"
+    },
+    "ending_win": {
+      "image": "ending_win.jpeg",
+      "text": "🌟 VICTORY! 🌟\n\nYou've defeated all enemies and saved the galaxy!\nYour name will be remembered forever.\nThank you for playing!",
+      "timeout": 6000,
+      "skipAvailable": true
+    },
+    "ending_lose": {
+      "image": "game_over.jpeg",
+      "text": "Mission Failed\n\nThe galaxy remains under threat...\nBut your courage inspires hope.\nTry again, hero!",
+      "timeout": 5000,
+      "skipAvailable": true
+    }
+  }
+}
+

@@ -1,0 +1,35 @@
+{
+  "basePath": "assets/images/",
+  "backgrounds": {
+    "level_1": "background_level1.jpg",
+    "level_2": "background_level2.jpg",
+    "level_3": null,
+    "level_4": null,
+    "level_5": null
+  },
+  "story": {
+    "intro_level_1": "intro_level_1.jpeg",
+    "after_level_1": "after_level_1.png",
+    "intro_level_2": "intro_level_2.png",
+    "after_level_2": "after_level_2.png",
+    "intro_level_3": "intro_level_3.png",
+    "after_level_3": "after_level_3.png",
+    "intro_level_4": "intro_level_4.png",
+    "after_level_4": "after_level_4.png",
+    "intro_level_5": "intro_level_5.jpeg",
+    "ending_win": "ending_win.jpeg",
+    "ending_lose": "game_over.jpeg",
+    "intro_arcade": "intro_arcade.jpeg",
+    "milestone_1": "milestone_1.jpeg",
+    "milestone_2": "milestone_2.jpeg"
+  },
+  "ui": {
+    "game_over": "game_over.jpeg",
+    "sprite_sheet": "BasicArkanoidPack.png"
+  },
+  "metadata": {
+    "lastUpdated": "2024-01-01",
+    "version": "1.0.0"
+  }
+}
+
